@@ -1,0 +1,69 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { initializeFrontend, locateMember, manifestVersion, readJson, writeJson } from './frontend.mjs';
+
+const markers = ['package.json', 'src/popup.tsx', 'src/options.tsx', 'locales/en/messages.json'];
+const supported = ['chrome-mv3', 'firefox-mv2'];
+
+function projectTargets(platforms) {
+  if (platforms.includes('extension')) return supported;
+  const targets = supported.filter(target => platforms.includes(target));
+  if (!targets.length) throw new Error('Extension 请选择 chrome-mv3、firefox-mv2 或 extension（双目标）');
+  return targets;
+}
+
+function localizedMessage(text) {
+  return { message: text.replaceAll('$', () => '$$') };
+}
+
+export function initialize(context) {
+  const targets = projectTargets(context.identity.targetPlatforms);
+  const { member, id, brand, manifest, serverMode } = initializeFrontend(context, 'extension', 'PLASMO_PUBLIC');
+  const assets = path.join(member, 'assets');
+  mkdirSync(assets, { recursive: true });
+  writeFileSync(path.join(assets, 'icon.png'), context.scaffoldIcon('icon.png'), { flag: 'wx' });
+  for (const [locale, names] of [['en', brand.identity.en], ['zh_CN', brand.identity.zh]]) {
+    if (Array.from(names.projectName).length > 75 || Array.from(names.projectDescription).length > 132) {
+      throw new Error('扩展名称最多 75 个字符，描述最多 132 个字符：' + locale);
+    }
+    const localized = { projectName: localizedMessage(names.projectName), projectDescription: localizedMessage(names.projectDescription) };
+    const bytes = JSON.stringify(localized, null, 2).replaceAll('$', '\\u0024') + '\n';
+    writeFileSync(path.join(member, 'locales', locale, 'messages.json'), bytes);
+  }
+  const dev = target => 'plasmo dev --target=' + target + ' --env=.env.development';
+  const scripts = { ...manifest.scripts, dev: dev(targets[0]) };
+  if (targets.includes('firefox-mv2')) scripts['dev:firefox'] = dev('firefox-mv2');
+  else delete scripts['dev:firefox'];
+  writeJson(member, 'package.json', { ...manifest, scripts, name: id, displayName: brand.name, description: brand.description });
+  writeJson(member, 'extension-targets.json', targets);
+  return { member: id, targets, serverMode };
+}
+
+function available(member) {
+  const targets = existsSync(path.join(member, 'extension-targets.json')) ? readJson(member, 'extension-targets.json') : supported;
+  if (!Array.isArray(targets) || !targets.length || targets.length !== new Set(targets).size ||
+      targets.some(target => !supported.includes(target))) throw new Error('扩展目标配置无效');
+  return targets;
+}
+
+export function check({ root }) {
+  const member = locateMember(root, 'extension', markers);
+  const manifest = readJson(member, 'package.json');
+  if (!manifest.devDependencies?.plasmo || !manifest.manifest || Object.hasOwn(manifest.manifest, 'manifest_version')) {
+    throw new Error('需要按目标生成 manifest 的 Plasmo Extension 成员');
+  }
+  manifestVersion(member, true);
+  return { member: path.relative(root, member) || '.', host: 'plasmo', targets: available(member) };
+}
+
+export function version({ root }) {
+  return manifestVersion(locateMember(root, 'extension', markers), true);
+}
+
+export function ship({ root, target }) {
+  const cwd = locateMember(root, 'extension', markers);
+  if (target !== 'all' && !available(cwd).includes(target)) throw new Error('Extension 打包目标须已启用');
+  const artifacts = (target === 'all' ? available(cwd) : [target])
+    .map(browser => path.join(cwd, 'build', browser + '-prod.zip'));
+  return { cwd, command: 'pnpm', args: ['run', 'package', target], artifacts };
+}

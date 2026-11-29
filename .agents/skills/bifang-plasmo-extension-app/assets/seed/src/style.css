@@ -1,0 +1,28 @@
+:root[data-mantine-color-scheme="light"] {
+  color-scheme: light;
+}
+:root[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+}
+footer {
+  padding: var(--mantine-spacing-md);
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-wrap: anywhere;
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+.popup-shell {
+  box-sizing: border-box;
+  min-width: 320px;
+  width: min(380px, 100%);
+  overflow-wrap: anywhere;
+}
+.options-shell {
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+}

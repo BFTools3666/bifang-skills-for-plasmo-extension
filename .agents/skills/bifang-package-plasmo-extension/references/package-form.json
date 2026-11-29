@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "title": "Plasmo 浏览器扩展打包",
+  "targetPrompt": "选择本次构建的已启用浏览器目标",
+  "targets": [
+    {
+      "value": "chrome-mv3",
+      "label": "Chrome Manifest V3",
+      "workflow": "ship",
+      "guidance": "收集 build/chrome-mv3-prod.zip，以 Chrome 加载对应构建目录。"
+    },
+    {
+      "value": "firefox-mv2",
+      "label": "Firefox Manifest V2",
+      "workflow": "ship",
+      "guidance": "收集 build/firefox-mv2-prod.zip，以 Firefox 加载对应构建目录。"
+    },
+    {
+      "value": "all",
+      "label": "项目启用的所有浏览器",
+      "workflow": "ship",
+      "guidance": "从当前项目读取启用列表，为每个目标各收集一个 ZIP。"
+    }
+  ],
+  "confirmations": [
+    "从扩展成员的 Chrome、Firefox 配置核对启用目标及生产服务地址。",
+    "核对交付渠道需要的扩展 ID、manifest 权限、版本和签名要求。"
+  ]
+}

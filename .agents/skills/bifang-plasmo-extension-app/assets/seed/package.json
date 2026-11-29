@@ -1,0 +1,63 @@
+{
+  "name": "bifang_seed_id",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bifang Seed Description",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=12.8.1"
+  },
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "dev": "plasmo dev --target=chrome-mv3 --env=.env.development",
+    "dev:firefox": "plasmo dev --target=firefox-mv2 --env=.env.development",
+    "build": "node scripts/build.mjs build",
+    "package": "node scripts/build.mjs package",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mantine/core": "9.6.3",
+    "@mantine/hooks": "9.6.3",
+    "@tanstack/react-query": "5.104.0",
+    "i18next": "26.4.2",
+    "jotai": "3.0.1",
+    "ky": "2.1.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-i18next": "17.0.15",
+    "@tanstack/react-router": "1.170.40"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.7",
+    "@types/chrome": "0.3.4",
+    "@types/node": "26.6.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "30.1.1",
+    "plasmo": "0.90.5",
+    "typescript": "6.0.3",
+    "vitest": "5.0.2"
+  },
+  "alias": {
+    "@tanstack/router-core/isServer": "./scripts/router-browser.ts"
+  },
+  "@parcel/resolver-default": {
+    "packageExports": true
+  },
+  "targets": {
+    "default": {
+      "context": "browser",
+      "includeNodeModules": true
+    }
+  },
+  "displayName": "Bifang Seed Name",
+  "manifest": {
+    "name": "__MSG_projectName__",
+    "description": "__MSG_projectDescription__",
+    "default_locale": "en"
+  }
+}

@@ -1,0 +1,7 @@
+/node_modules/
+/.plasmo/
+/build/
+.parcel-cache/
+.env.local
+.env.*.local
+.DS_Store

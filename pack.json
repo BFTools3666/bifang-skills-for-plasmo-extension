@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "plasmo-extension",
+  "title": "Plasmo Extension",
+  "repository": { "url": "https://github.com/BFTools3666/bifang-skills-for-plasmo-extension", "branch": "main" },
+  "capabilities": [
+    {
+      "id": "plasmo-extension.adapter",
+      "title": "Plasmo Extension 项目适配器",
+      "phase": "implement",
+      "skill": ".agents/skills/bifang-plasmo-extension-app/SKILL.md",
+      "requires": [
+        "ui.identity"
+      ],
+      "projectEntry": true,
+      "hooks": {
+        "initialize": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
+        "check": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
+        "version": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs"
+      },
+      "omitFromDownstream": [
+        "assets",
+        "scripts"
+      ],
+      "downstreamSkill": "references/downstream.md",
+      "includes": [
+        "plasmo-extension.compatibility",
+        "plasmo-extension.package"
+      ]
+    },
+    {
+      "id": "plasmo-extension.compatibility",
+      "title": "Chrome MV3 与 Firefox MV2 兼容性",
+      "phase": "verify",
+      "skill": ".agents/skills/web-review-extension-compatibility/SKILL.md",
+      "requires": [
+        "plasmo-extension.adapter"
+      ]
+    },
+    {
+      "id": "plasmo-extension.browser-storage",
+      "title": "浏览器与扩展存储",
+      "phase": "implement",
+      "skill": ".agents/skills/web-implement-browser-storage/SKILL.md"
+    },
+    {
+      "id": "plasmo-extension.package",
+      "title": "打包 Plasmo 浏览器扩展",
+      "phase": "deliver",
+      "skill": ".agents/skills/bifang-package-plasmo-extension/SKILL.md",
+      "packageForm": "references/package-form.json",
+      "requires": [
+        "plasmo-extension.adapter"
+      ],
+      "hooks": {
+        "ship": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs"
+      }
+    }
+  ]
+}
