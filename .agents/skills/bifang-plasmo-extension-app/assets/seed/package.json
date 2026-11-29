@@ -10,8 +10,8 @@
   },
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "dev": "plasmo dev --target=chrome-mv3 --env=.env.development",
-    "dev:firefox": "plasmo dev --target=firefox-mv2 --env=.env.development",
+    "dev": "plasmo dev --target=chrome-mv3 --env=.env.dev",
+    "dev:firefox": "plasmo dev --target=firefox-mv2 --env=.env.dev",
     "build": "node scripts/build.mjs build",
     "package": "node scripts/build.mjs package",
     "test": "vitest run",

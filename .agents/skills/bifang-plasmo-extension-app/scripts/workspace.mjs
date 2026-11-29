@@ -30,7 +30,7 @@ export function initialize(context) {
     const bytes = JSON.stringify(localized, null, 2).replaceAll('$', '\\u0024') + '\n';
     writeFileSync(path.join(member, 'locales', locale, 'messages.json'), bytes);
   }
-  const dev = target => 'plasmo dev --target=' + target + ' --env=.env.development';
+  const dev = target => 'plasmo dev --target=' + target + ' --env=.env.dev';
   const scripts = { ...manifest.scripts, dev: dev(targets[0]) };
   if (targets.includes('firefox-mv2')) scripts['dev:firefox'] = dev('firefox-mv2');
   else delete scripts['dev:firefox'];
@@ -60,10 +60,11 @@ export function version({ root }) {
   return manifestVersion(locateMember(root, 'extension', markers), true);
 }
 
-export function ship({ root, target }) {
+export function ship({ root, target, stage = 'release' }) {
   const cwd = locateMember(root, 'extension', markers);
   if (target !== 'all' && !available(cwd).includes(target)) throw new Error('Extension 打包目标须已启用');
+  const tag = existsSync(path.join(cwd, '.env.release')) ? stage : 'prod';
   const artifacts = (target === 'all' ? available(cwd) : [target])
-    .map(browser => path.join(cwd, 'build', browser + '-prod.zip'));
+    .map(browser => path.join(cwd, 'build', browser + '-' + tag + '.zip'));
   return { cwd, command: 'pnpm', args: ['run', 'package', target], artifacts };
 }

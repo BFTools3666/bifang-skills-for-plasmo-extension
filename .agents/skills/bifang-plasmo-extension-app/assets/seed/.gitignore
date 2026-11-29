@@ -4,4 +4,9 @@
 .parcel-cache/
 .env.local
 .env.*.local
+# 公开环境配置随项目提交，适用于父工程也忽略 .env.* 的情况。
+!/.env.dev
+!/.env.test
+!/.env.beta
+!/.env.release
 .DS_Store

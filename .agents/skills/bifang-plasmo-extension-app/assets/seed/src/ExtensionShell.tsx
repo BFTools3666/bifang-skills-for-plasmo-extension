@@ -24,7 +24,7 @@ export function ExtensionShell({ surface }: ExtensionShellProps) {
     }
     window.addEventListener("error", handleError)
     window.addEventListener("unhandledrejection", handleRejection)
-    if (process.env.PLASMO_PUBLIC_APP_ENV !== "release") {
+    if (process.env.PLASMO_PUBLIC_APP_ENV === "dev" || process.env.PLASMO_PUBLIC_APP_ENV === "test") {
       logger.info("surface_started", { surface })
     }
     return () => {

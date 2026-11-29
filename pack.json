@@ -9,6 +9,7 @@
   "capabilities": [
     {
       "id": "plasmo-extension.adapter",
+      "keywords": ["Web Extension", "浏览器扩展", "Chrome MV3", "Firefox MV2", "popup", "options"],
       "title": "Plasmo Extension 项目适配器",
       "phase": "implement",
       "skill": ".agents/skills/bifang-plasmo-extension-app/SKILL.md",
@@ -43,6 +44,7 @@
     },
     {
       "id": "plasmo-extension.browser-storage",
+      "keywords": ["浏览器存储", "chrome.storage", "browser.storage", "跨上下文消息"],
       "title": "浏览器与扩展存储",
       "phase": "implement",
       "skill": ".agents/skills/bifang-plasmo-browser-storage/SKILL.md",

@@ -1,5 +1,5 @@
 import { APP_CONFIG } from "../config/environment"
-import type { AppConfig, LogLevel } from "../config/environment.schema"
+import { isReleaseStage, type AppConfig, type LogLevel } from "../config/environment.schema"
 
 /** 说明 LogContext 的稳定结构与职责边界。 */
 export type LogContext = Record<string, unknown>
@@ -43,7 +43,7 @@ const RELEASE_ALLOWED_KEYS = new Set([
   "error"
 ])
 const RELEASE_NESTED_KEYS = new Set(["name", "message", "status", "code", "reason", "retryable"])
-const RELEASE_BUILD = process.env.PLASMO_PUBLIC_APP_ENV === "release"
+const RELEASE_BUILD = isReleaseStage(process.env.PLASMO_PUBLIC_APP_ENV)
 const MAX_DEPTH = 5
 const MAX_ARRAY_ITEMS = 50
 const MAX_STRING_LENGTH = 1000
@@ -161,7 +161,7 @@ export function createLogger(scope: string, options: LoggerOptions = {}) {
     try {
       const configuredWeight = LEVEL_WEIGHT[config.logLevel] ?? LEVEL_WEIGHT.warn
       const minimumWeight =
-        config.environment === "release"
+        isReleaseStage(config.environment)
           ? Math.max(configuredWeight, LEVEL_WEIGHT.warn)
           : configuredWeight
       if (LEVEL_WEIGHT[level] < minimumWeight) return
@@ -172,7 +172,7 @@ export function createLogger(scope: string, options: LoggerOptions = {}) {
         event: stableName(event, "invalid_event"),
         environment: config.environment
       }
-      const safeContext = sanitizeContext(context, config.environment === "release")
+      const safeContext = sanitizeContext(context, isReleaseStage(config.environment))
       if (safeContext !== undefined) entry.context = safeContext
       sink.write(entry)
     } catch {

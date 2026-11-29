@@ -5,7 +5,7 @@ description: 在毕方 Harness 中创建或核对 Plasmo 扩展的 Chrome MV3 �
 
 # Plasmo Extension 开发入口
 
-Popup、options 等实际 React 界面的组件、状态与测试遵循 [共用 React 标准](../../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/SKILL.md)。
+Popup、options 等实际 React 界面的组件、状态与测试遵循 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)。
 
 在扩展成员执行 `pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test`。用 `pnpm dev` 开发已启用的首个浏览器目标。构建用 `pnpm build`，归档用 `pnpm package`，可带 `chrome-mv3` 或 `firefox-mv2` 指定一个目标。
 

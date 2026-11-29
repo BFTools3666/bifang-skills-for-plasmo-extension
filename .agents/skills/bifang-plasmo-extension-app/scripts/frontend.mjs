@@ -28,7 +28,8 @@ function serviceUrl(value, key, requireHttps) {
 
 function frontendOptions(options, plan, identity) {
   for (const key of Object.keys(options)) {
-    if (!['description', 'descriptionZh', 'primaryColor', 'serverMode', 'developmentBaseUrl', 'testBaseUrl', 'releaseBaseUrl'].includes(key)) {
+    if (!['description', 'descriptionZh', 'primaryColor', 'serverMode', 'devBaseUrl', 'developmentBaseUrl',
+      'testBaseUrl', 'betaBaseUrl', 'releaseBaseUrl'].includes(key)) {
       throw new Error('未知前端选项：' + key);
     }
   }
@@ -36,13 +37,17 @@ function frontendOptions(options, plan, identity) {
   const serverMode = options.serverMode ?? (serverSelected ? 'create' : 'none');
   if (!modes.has(serverMode)) throw new Error('serverMode 请选择 none、create 或 existing');
   if (serverMode === 'create' && !serverSelected) throw new Error('serverMode=create 需要选择 go-server.adapter');
-  const baseUrls = [
-    serviceUrl(options.developmentBaseUrl ?? (serverMode === 'create' ? 'http://127.0.0.1:8080' : ''), 'developmentBaseUrl', false),
-    serviceUrl(options.testBaseUrl, 'testBaseUrl', false),
-    serviceUrl(options.releaseBaseUrl, 'releaseBaseUrl', true),
-  ];
-  if (serverMode === 'none' && baseUrls.some(Boolean)) throw new Error('serverMode=none 不能配置服务地址');
-  if (serverMode !== 'none' && !baseUrls[0]) throw new Error('服务接线需要 developmentBaseUrl');
+  if (options.devBaseUrl !== undefined && options.developmentBaseUrl !== undefined &&
+      options.devBaseUrl !== options.developmentBaseUrl) throw new Error('devBaseUrl 与旧字段 developmentBaseUrl 冲突');
+  const baseUrls = {
+    dev: serviceUrl(options.devBaseUrl ?? options.developmentBaseUrl ??
+      (serverMode === 'create' ? 'http://127.0.0.1:8080' : ''), 'devBaseUrl', false),
+    test: serviceUrl(options.testBaseUrl, 'testBaseUrl', false),
+    beta: serviceUrl(options.betaBaseUrl, 'betaBaseUrl', true),
+    release: serviceUrl(options.releaseBaseUrl, 'releaseBaseUrl', true),
+  };
+  if (serverMode === 'none' && Object.values(baseUrls).some(Boolean)) throw new Error('serverMode=none 不能配置服务地址');
+  if (serverMode !== 'none' && !baseUrls.dev) throw new Error('服务接线需要 devBaseUrl');
   const description = options.description ?? identity.nameEn;
   const descriptionZh = options.descriptionZh ?? identity.nameZh;
   for (const value of [description, descriptionZh]) {
@@ -71,12 +76,12 @@ export function initializeFrontend({ root, identity, plan, options }, host, pref
     writeFileSync(runtime, 'import { requestGoTransport } from "./goTransport"\n' +
       text.replace(anchor, anchor + '\n    fetch: requestGoTransport,'));
   }
-  for (const [index, profile] of ['development', 'test', 'production'].entries()) {
+  for (const [profile, url] of Object.entries(baseUrls)) {
     const file = path.join(member, '.env.' + profile);
     const key = prefix + '_API_BASE_URL=';
     const source = readFileSync(file, 'utf8');
     if (!source.split('\n').includes(key)) throw new Error('环境模板缺少 ' + key);
-    writeFileSync(file, source.replace(key + '\n', () => key + baseUrls[index] + '\n'));
+    writeFileSync(file, source.replace(key + '\n', () => key + url + '\n'));
   }
 
   const manifest = readJson(member, 'package.json');

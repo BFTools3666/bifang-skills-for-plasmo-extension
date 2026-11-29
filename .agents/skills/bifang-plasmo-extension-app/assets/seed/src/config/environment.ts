@@ -1,7 +1,7 @@
-import { createAppConfig } from "./environment.schema"
+import { createAppConfig, isReleaseStage } from "./environment.schema"
 
 /** 说明 IS_RELEASE_BUILD 的稳定结构与职责边界。 */
-export const IS_RELEASE_BUILD = process.env.PLASMO_PUBLIC_APP_ENV === "release"
+export const IS_RELEASE_BUILD = isReleaseStage(process.env.PLASMO_PUBLIC_APP_ENV)
 
 /** 说明 APP_CONFIG 的稳定结构与职责边界。 */
 export const APP_CONFIG = createAppConfig({
