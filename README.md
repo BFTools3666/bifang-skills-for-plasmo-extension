@@ -2,6 +2,8 @@
 
 提供 Plasmo 的 popup、options、浏览器路由解析、主题、语言与构建脚手架。能力包含 Chrome MV3 / Firefox MV2 兼容检查、浏览器存储接线和 ZIP 打包。
 
+与 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react) 放在同一个父目录。适配器自动加载 React 组件、状态和验证基线。跨上下文存储及消息接线使用 `plasmo-extension.browser-storage`，它加载共用 React 存储标准。
+
 - [能力登记](pack.json)
 - [工程接线](.agents/skills/bifang-plasmo-extension-app/SKILL.md)
 - [构建与交付](.agents/skills/bifang-package-plasmo-extension/SKILL.md)

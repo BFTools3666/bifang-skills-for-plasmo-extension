@@ -2,7 +2,10 @@
   "schemaVersion": 1,
   "id": "plasmo-extension",
   "title": "Plasmo Extension",
-  "repository": { "url": "https://github.com/BFTools3666/bifang-skills-for-plasmo-extension", "branch": "main" },
+  "repository": {
+    "url": "https://github.com/BFTools3666/bifang-skills-for-plasmo-extension",
+    "branch": "main"
+  },
   "capabilities": [
     {
       "id": "plasmo-extension.adapter",
@@ -10,7 +13,8 @@
       "phase": "implement",
       "skill": ".agents/skills/bifang-plasmo-extension-app/SKILL.md",
       "requires": [
-        "ui.identity"
+        "ui.identity",
+        "react.foundation"
       ],
       "projectEntry": true,
       "hooks": {
@@ -41,7 +45,10 @@
       "id": "plasmo-extension.browser-storage",
       "title": "浏览器与扩展存储",
       "phase": "implement",
-      "skill": ".agents/skills/web-implement-browser-storage/SKILL.md"
+      "skill": ".agents/skills/bifang-plasmo-browser-storage/SKILL.md",
+      "requires": [
+        "react.browser-storage"
+      ]
     },
     {
       "id": "plasmo-extension.package",
