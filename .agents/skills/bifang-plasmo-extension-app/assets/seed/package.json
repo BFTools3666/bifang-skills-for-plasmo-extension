@@ -10,8 +10,8 @@
   },
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "dev": "plasmo dev --target=chrome-mv3 --env=.env.dev",
-    "dev:firefox": "plasmo dev --target=firefox-mv2 --env=.env.dev",
+    "dev": "node scripts/build.mjs dev chrome-mv3",
+    "dev:firefox": "node scripts/build.mjs dev firefox-mv2",
     "build": "node scripts/build.mjs build",
     "package": "node scripts/build.mjs package",
     "test": "vitest run",
@@ -58,6 +58,7 @@
   "manifest": {
     "name": "__MSG_projectName__",
     "description": "__MSG_projectDescription__",
-    "default_locale": "en"
+    "default_locale": "en",
+    "host_permissions": ["$BIFANG_EXTENSION_API_HOST_PERMISSION"]
   }
 }
