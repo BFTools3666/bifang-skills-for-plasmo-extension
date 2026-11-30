@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
-  "title": "Plasmo 浏览器目标与服务接线",
+  "title": "Plasmo 浏览器目标",
+  "sharedFields": {
+    "backend": {
+      "stageAddresses": true,
+      "preferWorkspaceGo": true
+    },
+    "primaryColor": true
+  },
   "targetPlatforms": {
     "label": "目标平台",
     "options": [
@@ -18,72 +25,8 @@
       }
     ]
   },
-  "fields": [
-    {
-      "id": "description",
-      "label": "英文应用描述",
-      "type": "string"
-    },
-    {
-      "id": "descriptionZh",
-      "label": "中文应用描述",
-      "type": "string"
-    },
-    {
-      "id": "primaryColor",
-      "label": "界面主色（#RRGGBB）",
-      "type": "string",
-      "default": "#5B5BD6"
-    },
-    {
-      "id": "serverMode",
-      "label": "服务接线方式",
-      "type": "choice",
-      "options": [
-        {
-          "value": "none",
-          "label": "纯本地"
-        },
-        {
-          "value": "existing",
-          "label": "连接既有服务"
-        },
-        {
-          "value": "create",
-          "label": "同次创建 Go 服务",
-          "when": {
-            "capabilities": [
-              "go-server.adapter"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "devBaseUrl",
-      "label": "开发服务的公开地址",
-      "type": "string"
-    },
-    {
-      "id": "testBaseUrl",
-      "label": "测试服务的公开地址",
-      "type": "string"
-    },
-    {
-      "id": "betaBaseUrl",
-      "label": "Beta 服务的公开地址（远端使用 HTTPS）",
-      "type": "string"
-    },
-    {
-      "id": "releaseBaseUrl",
-      "label": "正式服务的公开地址（远端使用 HTTPS）",
-      "type": "string"
-    }
-  ],
+  "fields": [],
   "notes": [
-    "服务接线选纯本地时跳过所有服务地址。连接既有服务时须填写开发地址。同次创建 Go 服务时，默认开发地址为 http://127.0.0.1:8080。",
-    "选择 Go Server 适配器时默认同次创建服务，其余情况默认纯本地。已在 Workspace 单独登记的服务按既有服务接入。",
-    "联机项目可在创建时暂缓填写测试、Beta 和正式服务地址，最迟在对应的 Beta 或正式打包前填写该阶段地址。",
-    "双语名称最多 75 个字符，描述最多 132 个字符。可沿用双语展示名作为对应的应用描述。"
+    "扩展中英文名称各最多 75 个字符，描述各最多 132 个字符。描述默认沿用对应语言的展示名。"
   ]
 }
