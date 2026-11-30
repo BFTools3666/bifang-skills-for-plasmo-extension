@@ -19,7 +19,7 @@ describe("structured logger", () => {
     const circular: Record<string, unknown> = { value: "safe", token: "private" }
     circular.self = circular
     const logger = createLogger("bootstrap", {
-      config: config("development", "debug"),
+      config: config("dev", "debug"),
       sink: { write: (entry) => entries.push(entry) },
       now: () => new Date("2026-08-10T00:00:00.000Z")
     })
@@ -69,7 +69,7 @@ describe("structured logger", () => {
     const revoked = Proxy.revocable({}, {})
     revoked.revoke()
     const logger = createLogger("Invalid Scope", {
-      config: config("development", "debug"),
+      config: config("dev", "debug"),
       sink: {
         write: () => {
           throw new Error("sink failed")
