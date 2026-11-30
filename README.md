@@ -8,14 +8,15 @@
 - [工程接线](https://github.com/BFTools3666/bifang-skills-for-plasmo-extension/blob/main/.agents/skills/bifang-plasmo-extension-app/SKILL.md)
 - [构建与交付](https://github.com/BFTools3666/bifang-skills-for-plasmo-extension/blob/main/.agents/skills/bifang-package-plasmo-extension/SKILL.md)
 
-本包源自 [Web / Extension Harness 模板](https://github.com/BFTools3666/bifang-web-extension-harness-template/tree/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1)。源码保留原有中英文许可。
+本包源自 [Web / Extension Harness 模板](https://github.com/BFTools3666/bifang-web-extension-harness-template/tree/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1)。
 
 ## 在 Harness 中使用
 
 在 [bifang-harness](https://github.com/BFTools3666/bifang-harness) 检出目录执行。
 
 ```sh
-node scripts/harness.mjs packs sync
-node scripts/harness.mjs discover --pack plasmo-extension
-node scripts/harness.mjs load --select plasmo-extension.adapter
+node scripts/harness.mjs packs sync --pack plasmo-extension
+# 使用返回的 cache 路径作为 --cache-dir（查看全量地图时运行 packs sync）
+node scripts/harness.mjs discover --pack plasmo-extension --cache-dir "$pack_cache"
+node scripts/harness.mjs load --select plasmo-extension.adapter --cache-dir "$pack_cache"
 ```

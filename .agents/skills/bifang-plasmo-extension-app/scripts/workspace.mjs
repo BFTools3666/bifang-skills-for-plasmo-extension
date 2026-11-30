@@ -1,12 +1,22 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { initializeFrontend, locateMember, manifestVersion, readJson, writeJson } from './frontend.mjs';
+import { fileURLToPath } from 'node:url';
 
+const assets = fileURLToPath(new URL('../assets/', import.meta.url));
 const markers = ['package.json', 'src/popup.tsx', 'src/options.tsx', 'locales/en/messages.json'];
 const supported = ['chrome-mv3', 'firefox-mv2'];
 
+async function sharedFrontend(skillResource) {
+  return import(skillResource('react.foundation', 'scripts/frontend.mjs').href);
+}
+
 function projectTargets(platforms) {
-  if (platforms.includes('extension')) return supported;
+  if (platforms.includes('extension')) {
+    if (platforms.length > 1) {
+      throw new Error('Extension 选择 extension（双目标）时无需重复选择单个浏览器目标');
+    }
+    return supported;
+  }
   const targets = supported.filter(target => platforms.includes(target));
   if (!targets.length) throw new Error('Extension 请选择 chrome-mv3、firefox-mv2 或 extension（双目标）');
   return targets;
@@ -16,16 +26,36 @@ function localizedMessage(text) {
   return { message: text.replaceAll('$', () => '$$') };
 }
 
-export function initialize(context) {
-  const targets = projectTargets(context.identity.targetPlatforms);
-  const { member, id, brand, manifest, serverMode } = initializeFrontend(context, 'extension', 'PLASMO_PUBLIC');
-  const assets = path.join(member, 'assets');
-  mkdirSync(assets, { recursive: true });
-  writeFileSync(path.join(assets, 'icon.png'), context.scaffoldIcon('icon.png'), { flag: 'wx' });
-  for (const [locale, names] of [['en', brand.identity.en], ['zh_CN', brand.identity.zh]]) {
-    if (Array.from(names.projectName).length > 75 || Array.from(names.projectDescription).length > 132) {
+function assertLocaleLimits(identity, description, descriptionZh) {
+  for (const [locale, name, desc] of [
+    ['en', identity.nameEn, description],
+    ['zh_CN', identity.nameZh, descriptionZh],
+  ]) {
+    if (Array.from(name).length > 75 || Array.from(desc).length > 132) {
       throw new Error('扩展名称最多 75 个字符，描述最多 132 个字符：' + locale);
     }
+  }
+}
+
+export async function validateOptions(context) {
+  const { validateFrontendOptions } = await sharedFrontend(context.skillResource);
+  const targets = projectTargets(context.identity.targetPlatforms);
+  const validated = validateFrontendOptions(context);
+  assertLocaleLimits(context.identity, validated.description, validated.descriptionZh);
+  return { ...validated, targets };
+}
+
+export const validateBackendOptions = validateOptions;
+
+export async function initialize(context) {
+  const { initializeFrontend, writeJson } = await sharedFrontend(context.skillResource);
+  const targets = projectTargets(context.identity.targetPlatforms);
+  const { member, id, brand, manifest, serverMode } = initializeFrontend(context, 'extension', 'PLASMO_PUBLIC', assets);
+  assertLocaleLimits(context.identity, brand.identity.en.projectDescription, brand.identity.zh.projectDescription);
+  const iconDir = path.join(member, 'assets');
+  mkdirSync(iconDir, { recursive: true });
+  writeFileSync(path.join(iconDir, 'icon.png'), context.scaffoldIcon('icon.png'), { flag: 'wx' });
+  for (const [locale, names] of [['en', brand.identity.en], ['zh_CN', brand.identity.zh]]) {
     const localized = { projectName: localizedMessage(names.projectName), projectDescription: localizedMessage(names.projectDescription) };
     const bytes = JSON.stringify(localized, null, 2).replaceAll('$', '\\u0024') + '\n';
     writeFileSync(path.join(member, 'locales', locale, 'messages.json'), bytes);
@@ -39,14 +69,35 @@ export function initialize(context) {
   return { member: id, targets, serverMode };
 }
 
+function locateExtension(root) {
+  const nested = path.join(root, path.basename(root) + '_extension');
+  const state = lstatSync(nested, { throwIfNoEntry: false });
+  const member = state ? nested : root;
+  if (state && !state.isDirectory()) throw new Error('extension 成员应为普通目录');
+  for (const marker of markers) {
+    let current = member;
+    const parts = marker.split('/');
+    for (const [index, part] of parts.entries()) {
+      current = path.join(current, part);
+      const entry = lstatSync(current, { throwIfNoEntry: false });
+      if (!(index === parts.length - 1 ? entry?.isFile() : entry?.isDirectory())) {
+        throw new Error('extension 成员缺少普通文件：' + marker);
+      }
+    }
+  }
+  return member;
+}
+
 function available(member) {
-  const targets = existsSync(path.join(member, 'extension-targets.json')) ? readJson(member, 'extension-targets.json') : supported;
+  const file = path.join(member, 'extension-targets.json');
+  const targets = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : supported;
   if (!Array.isArray(targets) || !targets.length || targets.length !== new Set(targets).size ||
       targets.some(target => !supported.includes(target))) throw new Error('扩展目标配置无效');
   return targets;
 }
 
-export function check({ root }) {
+export async function check({ root, skillResource }) {
+  const { locateMember, manifestVersion, readJson } = await sharedFrontend(skillResource);
   const member = locateMember(root, 'extension', markers);
   const manifest = readJson(member, 'package.json');
   if (!manifest.devDependencies?.plasmo || !manifest.manifest || Object.hasOwn(manifest.manifest, 'manifest_version')) {
@@ -67,15 +118,17 @@ export function check({ root }) {
   };
 }
 
-export function version({ root }) {
+export async function version({ root, skillResource }) {
+  const { locateMember, manifestVersion } = await sharedFrontend(skillResource);
   return manifestVersion(locateMember(root, 'extension', markers), true);
 }
 
 export function packageTargets({ root }) {
-  return [...available(locateMember(root, 'extension', markers)), 'all'];
+  return [...available(locateExtension(root)), 'all'];
 }
 
-export function ship({ root, target, stage = 'release' }) {
+export async function ship({ root, target, stage = 'release', skillResource }) {
+  const { locateMember } = await sharedFrontend(skillResource);
   const cwd = locateMember(root, 'extension', markers);
   const targets = available(cwd);
   if (target !== 'all' && !targets.includes(target)) throw new Error('Extension 打包目标须已启用');

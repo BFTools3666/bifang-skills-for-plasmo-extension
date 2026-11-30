@@ -3,7 +3,7 @@ name: web-review-extension-compatibility
 description: 只读审查已初始化 Plasmo Extension 下游中受影响功能的 Chrome MV3 / Firefox MV2 兼容性，检查真实消费者、执行上下文、API、消息、权限和生命周期证据；用于专项审查或实施、重构中的宿主边界审查，不自动修改权限、构建或启动浏览器。
 ---
 
-# Web Harness：审查 Extension 双目标兼容
+# 审查 Plasmo Extension 双目标兼容
 
 ## 触发与输入
 

@@ -19,13 +19,17 @@
         "react.foundation"
       ],
       "projectEntry": true,
+      "memberSuffix": "extension",
+      "workspaceLayout": "flat",
       "hooks": {
         "initialize": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
         "check": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
+        "detect": ".agents/skills/bifang-plasmo-extension-app/scripts/detect-adoption.mjs",
         "version": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs"
       },
       "omitFromDownstream": [
         "assets",
+        "references/downstream.md",
         "scripts"
       ],
       "downstreamSkill": "references/downstream.md",
@@ -36,6 +40,7 @@
     },
     {
       "id": "plasmo-extension.compatibility",
+      "keywords": ["MV3", "MV2", "扩展兼容性", "Chrome", "Firefox", "权限审查"],
       "title": "Chrome MV3 与 Firefox MV2 兼容性",
       "phase": "verify",
       "skill": ".agents/skills/web-review-extension-compatibility/SKILL.md",
@@ -50,11 +55,13 @@
       "phase": "implement",
       "skill": ".agents/skills/bifang-plasmo-browser-storage/SKILL.md",
       "requires": [
+        "plasmo-extension.adapter",
         "react.browser-storage"
       ]
     },
     {
       "id": "plasmo-extension.package",
+      "keywords": ["扩展打包", "Chrome ZIP", "Firefox ZIP", "Plasmo 构建"],
       "title": "打包 Plasmo 浏览器扩展",
       "phase": "deliver",
       "skill": ".agents/skills/bifang-package-plasmo-extension/SKILL.md",
