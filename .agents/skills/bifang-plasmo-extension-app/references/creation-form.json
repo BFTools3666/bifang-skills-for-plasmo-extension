@@ -3,7 +3,6 @@
   "title": "Plasmo 浏览器目标",
   "sharedFields": {
     "backend": {
-      "stageAddresses": true,
       "preferWorkspaceGo": true
     },
     "primaryColor": true
