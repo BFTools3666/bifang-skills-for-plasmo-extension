@@ -13,6 +13,7 @@
       "title": "Plasmo Extension 项目适配器",
       "phase": "implement",
       "skill": ".agents/skills/bifang-plasmo-extension-app/SKILL.md",
+      "creationForm": "references/creation-form.json",
       "requires": [
         "ui.identity",
         "react.foundation"

@@ -53,7 +53,18 @@ export function check({ root }) {
     throw new Error('需要按目标生成 manifest 的 Plasmo Extension 成员');
   }
   manifestVersion(member, true);
-  return { member: path.relative(root, member) || '.', host: 'plasmo', targets: available(member) };
+  const cwd = path.relative(root, member).split(path.sep).join('/') || '.';
+  const targets = available(member);
+  const development = [{ id: targets[0], cwd, command: 'pnpm', args: ['run', 'dev'] }];
+  if (targets.length > 1) development.push({ id: 'firefox-mv2', cwd, command: 'pnpm', args: ['run', 'dev:firefox'] });
+  const hasScripts = development.every(route => {
+    const script = manifest.scripts?.[route.args[1]];
+    return typeof script === 'string' && script.trim();
+  });
+  return { member: cwd, host: 'plasmo', targets,
+    ...(hasScripts ? { workspace: { technologies: ['Plasmo', 'React', 'TypeScript', 'WebExtension'], development } } : {}),
+    unit: { cwd, command: 'pnpm', args: ['run', 'test', '--reporter=json'], reporter: 'vitest-json' },
+  };
 }
 
 export function version({ root }) {
