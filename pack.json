@@ -25,7 +25,9 @@
         "initialize": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
         "check": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
         "detect": ".agents/skills/bifang-plasmo-extension-app/scripts/detect-adoption.mjs",
-        "version": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs"
+        "version": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
+        "inspectBackend": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs",
+        "renderBackend": ".agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs"
       },
       "omitFromDownstream": [
         "assets",

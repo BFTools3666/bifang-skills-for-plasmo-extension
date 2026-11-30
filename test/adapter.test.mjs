@@ -18,13 +18,14 @@ const skillResource = (id, relative) => {
 
 test('plasmo-extension validateOptions, detect, packageTargets, check, version and ship', async t => {
   const plan = { steps: [] };
-  const identity = { projectId: 'ext', nameZh: '扩展', nameEn: 'Extension', targetPlatforms: ['extension', 'chrome-mv3'] };
-  await assert.rejects(validateOptions({ options: {}, plan, identity, skillResource }), /双目标.*无需重复/u);
+  const backend = { serverMode: 'none', baseUrls: {} };
+  const identity = { projectId: 'ext', nameZh: '扩展', nameEn: 'Extension', targetPlatforms: ['extension'] };
+  await assert.rejects(validateOptions({ options: {}, backend, plan, identity, skillResource }), /chrome-mv3、firefox-mv2/u);
   await assert.rejects(validateOptions({
-    options: {}, plan, identity: { ...identity, targetPlatforms: ['chrome-mv3'], nameEn: 'E'.repeat(76) }, skillResource,
+    options: {}, backend, plan, identity: { ...identity, targetPlatforms: ['chrome-mv3'], nameEn: 'E'.repeat(76) }, skillResource,
   }), /最多 75 个字符/u);
   const ok = await validateOptions({
-    options: { serverMode: 'none' }, plan, identity: { ...identity, targetPlatforms: ['extension'] }, skillResource,
+    options: {}, backend, plan, identity: { ...identity, targetPlatforms: ['chrome-mv3', 'firefox-mv2'] }, skillResource,
   });
   assert.deepEqual(ok.targets, ['chrome-mv3', 'firefox-mv2']);
 
@@ -53,8 +54,9 @@ test('plasmo-extension validateOptions, detect, packageTargets, check, version a
   });
   assert.deepEqual(detected, { selection: ['plasmo-extension.adapter'], targets: ['chrome-mv3'] });
 
-  assert.deepEqual(packageTargets({ root: dir }), ['chrome-mv3', 'all']);
+  assert.deepEqual(await packageTargets({ root: dir, skillResource }), ['chrome-mv3']);
   const checked = await check({ root: dir, skillResource });
+  assert.deepEqual(checked.ready, { package: false });
   assert.equal(checked.host, 'plasmo');
   assert.deepEqual(checked.targets, ['chrome-mv3']);
   assert.equal(await version({ root: dir, skillResource }), '1.2.0');

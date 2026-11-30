@@ -11,14 +11,8 @@ async function sharedFrontend(skillResource) {
 }
 
 function projectTargets(platforms) {
-  if (platforms.includes('extension')) {
-    if (platforms.length > 1) {
-      throw new Error('Extension 选择 extension（双目标）时无需重复选择单个浏览器目标');
-    }
-    return supported;
-  }
   const targets = supported.filter(target => platforms.includes(target));
-  if (!targets.length) throw new Error('Extension 请选择 chrome-mv3、firefox-mv2 或 extension（双目标）');
+  if (!targets.length) throw new Error('Extension 请选择 chrome-mv3、firefox-mv2 中的一个或两个');
   return targets;
 }
 
@@ -45,7 +39,15 @@ export async function validateOptions(context) {
   return { ...validated, targets };
 }
 
-export const validateBackendOptions = validateOptions;
+export async function inspectBackend({ root, skillResource }) {
+  const { inspectFrontendBackend } = await sharedFrontend(skillResource);
+  return inspectFrontendBackend(root, 'extension', 'PLASMO_PUBLIC', markers);
+}
+
+export async function renderBackend({ root, baseUrls, skillResource }) {
+  const { renderFrontendBackend } = await sharedFrontend(skillResource);
+  return renderFrontendBackend(root, 'extension', 'PLASMO_PUBLIC', markers, baseUrls);
+}
 
 export async function initialize(context) {
   const { initializeFrontend, writeJson } = await sharedFrontend(context.skillResource);
@@ -69,28 +71,10 @@ export async function initialize(context) {
   return { member: id, targets, serverMode };
 }
 
-function locateExtension(root) {
-  const nested = path.join(root, path.basename(root) + '_extension');
-  const state = lstatSync(nested, { throwIfNoEntry: false });
-  const member = state ? nested : root;
-  if (state && !state.isDirectory()) throw new Error('extension 成员应为普通目录');
-  for (const marker of markers) {
-    let current = member;
-    const parts = marker.split('/');
-    for (const [index, part] of parts.entries()) {
-      current = path.join(current, part);
-      const entry = lstatSync(current, { throwIfNoEntry: false });
-      if (!(index === parts.length - 1 ? entry?.isFile() : entry?.isDirectory())) {
-        throw new Error('extension 成员缺少普通文件：' + marker);
-      }
-    }
-  }
-  return member;
-}
-
 function available(member) {
   const file = path.join(member, 'extension-targets.json');
-  const targets = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : supported;
+  if (!existsSync(file)) throw new Error('Extension 成员缺少 extension-targets.json，请登记浏览器目标');
+  const targets = JSON.parse(readFileSync(file, 'utf8'));
   if (!Array.isArray(targets) || !targets.length || targets.length !== new Set(targets).size ||
       targets.some(target => !supported.includes(target))) throw new Error('扩展目标配置无效');
   return targets;
@@ -112,9 +96,10 @@ export async function check({ root, skillResource }) {
     const script = manifest.scripts?.[route.args[1]];
     return typeof script === 'string' && script.trim();
   });
-  return { member: cwd, host: 'plasmo', targets,
+  return { member: cwd, host: 'plasmo', packageManager: 'pnpm', targets,
     ...(hasScripts ? { workspace: { technologies: ['Plasmo', 'React', 'TypeScript', 'WebExtension'], development } } : {}),
     unit: { cwd, command: 'pnpm', args: ['run', 'test', '--reporter=json'], reporter: 'vitest-json' },
+    ...(typeof manifest.scripts?.package === 'string' && manifest.scripts.package.trim() ? {} : { ready: { package: false } }),
   };
 }
 
@@ -123,17 +108,17 @@ export async function version({ root, skillResource }) {
   return manifestVersion(locateMember(root, 'extension', markers), true);
 }
 
-export function packageTargets({ root }) {
-  return [...available(locateExtension(root)), 'all'];
+export async function packageTargets({ root, skillResource }) {
+  const { locateMember } = await sharedFrontend(skillResource);
+  return available(locateMember(root, 'extension', markers));
 }
 
 export async function ship({ root, target, stage = 'release', skillResource }) {
   const { locateMember } = await sharedFrontend(skillResource);
   const cwd = locateMember(root, 'extension', markers);
   const targets = available(cwd);
-  if (target !== 'all' && !targets.includes(target)) throw new Error('Extension 打包目标须已启用');
+  if (!targets.includes(target)) throw new Error('Extension 打包目标须已启用');
   const tag = existsSync(path.join(cwd, '.env.release')) ? stage : 'prod';
-  const artifacts = (target === 'all' ? targets : [target])
-    .map(browser => path.join(cwd, 'build', browser + '-' + tag + '.zip'));
+  const artifacts = [path.join(cwd, 'build', target + '-' + tag + '.zip')];
   return { cwd, command: 'pnpm', args: ['run', 'package', target], artifacts };
 }

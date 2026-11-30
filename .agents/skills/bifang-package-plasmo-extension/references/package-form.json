@@ -14,12 +14,6 @@
       "label": "Firefox Manifest V2",
       "workflow": "ship",
       "guidance": "收集 build/firefox-mv2-<阶段>.zip，以 Firefox 加载对应构建目录。"
-    },
-    {
-      "value": "all",
-      "label": "项目启用的所有浏览器",
-      "workflow": "ship",
-      "guidance": "从当前项目读取启用列表，为每个目标各收集一个 ZIP。"
     }
   ],
   "confirmations": [

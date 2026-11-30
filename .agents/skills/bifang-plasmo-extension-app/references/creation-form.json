@@ -3,17 +3,13 @@
   "title": "Plasmo 浏览器目标",
   "sharedFields": {
     "backend": {
-      "preferWorkspaceGo": true
+      "preferWorkspaceBackend": true
     },
     "primaryColor": true
   },
   "targetPlatforms": {
     "label": "目标平台",
     "options": [
-      {
-        "value": "extension",
-        "label": "Chrome + Firefox（双目标）"
-      },
       {
         "value": "chrome-mv3",
         "label": "Chrome Manifest V3"
