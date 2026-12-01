@@ -81,3 +81,14 @@ test('plasmo-extension validateOptions, detect, packageTargets, check, version a
   const legacy = await ship({ root: dir, target: 'firefox-mv2', stage: 'release', skillResource });
   assert.deepEqual(legacy.artifacts, [path.join(dir, 'build', 'firefox-mv2-prod.zip')]);
 });
+
+test('seed uses the shared React version line and toolchain ranges', () => {
+  const read = url => JSON.parse(fs.readFileSync(url, 'utf8'));
+  const catalog = read(new URL('../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/references/registry-candidates.json', import.meta.url));
+  const seed = read(new URL('../.agents/skills/bifang-plasmo-extension-app/assets/seed/package.json', import.meta.url));
+  const declared = { ...seed.dependencies, ...seed.devDependencies };
+  const shared = Object.keys(declared).filter(name => Object.hasOwn(catalog.npm, name));
+  assert.ok(shared.length >= 15);
+  for (const name of shared) assert.equal(declared[name], catalog.npm[name].version, name);
+  assert.deepEqual(seed.engines, catalog.constraints);
+});
