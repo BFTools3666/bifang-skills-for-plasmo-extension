@@ -104,6 +104,13 @@ export async function check({ root, skillResource }) {
   };
 }
 
+export async function renderVersion({ root, skillResource, expectedVersion, editJsonVersion }) {
+  const { locateMember, validateManifestVersion } = await sharedFrontend(skillResource);
+  validateManifestVersion(expectedVersion, true);
+  const member = locateMember(root, 'extension', markers);
+  editJsonVersion(path.relative(root, path.join(member, 'package.json')));
+}
+
 export async function version({ root, skillResource }) {
   const { locateMember, manifestVersion } = await sharedFrontend(skillResource);
   return manifestVersion(locateMember(root, 'extension', markers), true);
