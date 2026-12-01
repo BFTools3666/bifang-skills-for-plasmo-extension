@@ -7,18 +7,18 @@
       "value": "chrome-mv3",
       "label": "Chrome Manifest V3",
       "workflow": "ship",
-      "guidance": "收集 build/chrome-mv3-<阶段>.zip，以 Chrome 加载对应构建目录。"
+      "guidance": "Harness 收集 build/chrome-mv3-<阶段>.zip。解开最终 ZIP，在 Chrome 中加载并验证。"
     },
     {
       "value": "firefox-mv2",
       "label": "Firefox Manifest V2",
       "workflow": "ship",
-      "guidance": "收集 build/firefox-mv2-<阶段>.zip，以 Firefox 加载对应构建目录。"
+      "guidance": "Harness 收集 build/firefox-mv2-<阶段>.zip。解开最终 ZIP，在 Firefox 中加载并验证。"
     }
   ],
   "confirmations": [
-    "从 extension-targets.json 核对启用目标，用 .env.beta 或 .env.release 核对本次服务地址。",
-    "阶段后缀为 beta 或 release。沿用旧打包入口的项目以实际入口和产物为准，旧版可能使用 prod。",
+    "从 extension-targets.json 核对启用目标，用 .env.test、.env.beta 或 .env.release 核对本次服务地址。",
+    "阶段后缀为 test、beta 或 release。沿用旧打包入口的项目以实际入口和产物为准，旧版可能使用 prod。",
     "核对交付渠道需要的扩展 ID、manifest 权限、版本和签名要求。"
   ]
 }

@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAppConfig, isReleaseStage } from '../src/config/environment.schema.ts';
+import { createAppConfig } from '../src/config/environment.schema.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(path.join(root, file), 'utf8');
@@ -25,7 +25,7 @@ if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]
   throw new Error('扩展 package.json.version 须为 Chrome 兼容的三段版本');
 }
 const stage = development ? 'dev' : process.env.BIFANG_STAGE ?? 'release';
-if (!development && !isReleaseStage(stage)) throw new Error('扩展构建的 BIFANG_STAGE 应为 beta 或 release');
+if (!development && !['test', 'beta', 'release'].includes(stage)) throw new Error('扩展构建的 BIFANG_STAGE 应为 test、beta 或 release');
 const profile = '.env.' + stage;
 const settings = parseEnv(read(profile));
 if (settings.PLASMO_PUBLIC_APP_ENV !== stage) throw new Error(profile + ' 的 PLASMO_PUBLIC_APP_ENV 应为 ' + stage);

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { check, packageTargets, ship, validateOptions, version } from '../.agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs';
+import { check, collectArtifacts, packageTargets, ship, validateOptions, version } from '../.agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs';
 import { detect } from '../.agents/skills/bifang-plasmo-extension-app/scripts/detect-adoption.mjs';
 
 const reactFrontend = pathToFileURL(path.resolve(
@@ -61,6 +61,23 @@ test('plasmo-extension validateOptions, detect, packageTargets, check, version a
   assert.deepEqual(checked.targets, ['chrome-mv3']);
   assert.equal(await version({ root: dir, skillResource }), '1.2.0');
 
+  await assert.rejects(ship({ root: dir, target: 'chrome-mv3', stage: 'test', skillResource }), /需要 .env.test/u);
+  fs.writeFileSync(path.join(dir, '.env.test'), 'PLASMO_PUBLIC_APP_ENV=test\n');
+  const testPackage = await ship({ root: dir, target: 'chrome-mv3', stage: 'test', skillResource });
+  assert.deepEqual(testPackage.artifacts, [path.join(dir, 'build', 'chrome-mv3-test.zip')]);
   const shipped = await ship({ root: dir, target: 'chrome-mv3', stage: 'beta', skillResource });
   assert.deepEqual(shipped.artifacts, [path.join(dir, 'build', 'chrome-mv3-beta.zip')]);
+  await assert.rejects(collectArtifacts({ route: shipped }), /ZIP 缺失/u);
+  fs.mkdirSync(path.join(dir, 'build'));
+  const [zip] = shipped.artifacts;
+  // A ZIP containing a stored manifest.json.
+  const archive = Buffer.from('UEsDBBQAAAAAAAAAIQAXYjYlFgAAABYAAAANAAAAbWFuaWZlc3QuanNvbnsibWFuaWZlc3RfdmVyc2lvbiI6M31QSwECFAMUAAAAAAAAACEAF2I2JRYAAAAWAAAADQAAAAAAAAAAAAAAgAEAAAAAbWFuaWZlc3QuanNvblBLBQYAAAAAAQABADsAAABBAAAAAAA=', 'base64');
+  fs.writeFileSync(zip, archive.subarray(0, -1));
+  await assert.rejects(collectArtifacts({ route: shipped }), /目录结束记录无效/u);
+  fs.writeFileSync(zip, archive);
+  assert.deepEqual(await collectArtifacts({ route: shipped }), [zip]);
+  fs.rmSync(path.join(dir, '.env.release'));
+  fs.writeFileSync(path.join(dir, 'extension-targets.json'), JSON.stringify(['firefox-mv2']));
+  const legacy = await ship({ root: dir, target: 'firefox-mv2', stage: 'release', skillResource });
+  assert.deepEqual(legacy.artifacts, [path.join(dir, 'build', 'firefox-mv2-prod.zip')]);
 });

@@ -1,4 +1,5 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { open } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -118,7 +119,31 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
   const cwd = locateMember(root, 'extension', markers);
   const targets = available(cwd);
   if (!targets.includes(target)) throw new Error('Extension 打包目标须已启用');
-  const tag = existsSync(path.join(cwd, '.env.release')) ? stage : 'prod';
+  if (stage === 'test' && !existsSync(path.join(cwd, '.env.test'))) throw new Error('扩展 test 打包需要 .env.test');
+  const tag = stage === 'test' || existsSync(path.join(cwd, '.env.release')) ? stage : 'prod';
   const artifacts = [path.join(cwd, 'build', target + '-' + tag + '.zip')];
   return { cwd, command: 'pnpm', args: ['run', 'package', target], artifacts };
+}
+
+export async function collectArtifacts({ route }) {
+  const [zip] = route.artifacts;
+  const info = lstatSync(zip, { throwIfNoEntry: false });
+  if (!info?.isFile() || info.size < 22) throw new Error('扩展 ZIP 缺失或不完整：' + zip);
+  const file = await open(zip, 'r');
+  try {
+    const header = Buffer.alloc(4);
+    await file.read(header, 0, 4, 0);
+    // The ZIP end record is 22 bytes followed by an optional 16-bit-length comment.
+    const tail = Buffer.alloc(Math.min(info.size, 22 + 65535));
+    await file.read(tail, 0, tail.length, info.size - tail.length);
+    if (header.readUInt32LE() === 0x04034b50) {
+      for (let i = tail.length - 22; i >= 0; i--) {
+        if (tail.readUInt32LE(i) === 0x06054b50 && tail.readUInt16LE(i + 10) > 0 &&
+            i + 22 + tail.readUInt16LE(i + 20) === tail.length) return [zip];
+      }
+    }
+    throw new Error('扩展 ZIP 文件头或目录结束记录无效：' + zip);
+  } finally {
+    await file.close();
+  }
 }
