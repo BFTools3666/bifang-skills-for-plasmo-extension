@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { check, collectArtifacts, packageTargets, ship, validateOptions, version } from '../.agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs';
+import { check, collectArtifacts, initialize, packageTargets, ship, validateOptions, version } from '../.agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs';
 import { detect } from '../.agents/skills/bifang-plasmo-extension-app/scripts/detect-adoption.mjs';
 
 const reactFrontend = pathToFileURL(path.resolve(
@@ -91,4 +91,20 @@ test('seed uses the shared React version line and toolchain ranges', () => {
   assert.ok(shared.length >= 15);
   for (const name of shared) assert.equal(declared[name], catalog.npm[name].version, name);
   assert.deepEqual(seed.engines, catalog.constraints);
+});
+
+test('generated extension uses prebuilt watcher and image binaries in each service mode', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bifang-plasmo-install-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const serverMode of ['none', 'existing', 'create']) {
+    const { member } = await initialize({
+      root, skillResource, scaffoldIcon: () => Buffer.alloc(1),
+      identity: { projectId: serverMode, nameZh: '扩展', nameEn: 'Extension', targetPlatforms: ['chrome-mv3'] },
+      backend: { serverMode, baseUrls: serverMode === 'none' ? {} : { dev: 'https://api.example.test' } },
+    });
+    const config = fs.readFileSync(path.join(root, member, 'pnpm-workspace.yaml'), 'utf8');
+    const allowBuilds = /^allowBuilds:\r?\n((?:[ \t].*(?:\r?\n|$))*)/mu.exec(config)?.[1] ?? '';
+    assert.match(allowBuilds, /^ +"@parcel\/watcher": false$/mu, serverMode);
+    assert.match(allowBuilds, /^ +sharp: false$/mu, serverMode);
+  }
 });

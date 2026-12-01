@@ -1,7 +1,8 @@
 allowBuilds:
-  "@parcel/watcher": true
+  # Load platform binaries from the lockfile and skip native source builds.
+  "@parcel/watcher": false
   "@swc/core": false
   esbuild: true
   lmdb: false
   msgpackr-extract: false
-  sharp: true
+  sharp: false
