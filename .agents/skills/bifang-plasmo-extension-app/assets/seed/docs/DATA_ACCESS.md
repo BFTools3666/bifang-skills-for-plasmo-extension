@@ -10,4 +10,4 @@
 
 HTTP 边界负责超时、取消、错误与凭据处理；服务与视图消费领域结果。日志使用稳定错误码与经过处理的路径。不要记录凭据、原始错误响应体或个人数据。扩展跨域访问按实际执行上下文核对浏览器权限与 API 合同。
 
-完整模板参考见 [前端数据访问](https://github.com/BFTools3666/bifang-web-extension-harness-template/blob/ba9f7d1be6b33c6f6b80e172f24cd6b3ae8114c1/docs/DATA_ACCESS.md)。
+完整规范见 [共用 React 数据访问规范](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/web-review-api-contract/references/data-access.md)。
