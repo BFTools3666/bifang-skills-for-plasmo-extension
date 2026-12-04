@@ -3,13 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { pathToFileURL } from 'node:url';
 import { check, collectArtifacts, initialize, packageTargets, ship, validateOptions, version } from '../.agents/skills/bifang-plasmo-extension-app/scripts/workspace.mjs';
 import { detect } from '../.agents/skills/bifang-plasmo-extension-app/scripts/detect-adoption.mjs';
 
-const reactFrontend = pathToFileURL(path.resolve(
-  new URL('../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/scripts/frontend.mjs', import.meta.url).pathname,
-));
+const reactFrontend = new URL('../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/scripts/frontend.mjs', import.meta.url);
 const skillResource = (id, relative) => {
   assert.equal(id, 'react.foundation');
   assert.equal(relative, 'scripts/frontend.mjs');
