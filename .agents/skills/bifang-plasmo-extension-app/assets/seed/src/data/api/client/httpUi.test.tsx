@@ -362,7 +362,7 @@ test("does not restore an old authentication alert after a new login", async () 
   await applicationHttp.request("items")
   const dispatched = vi.mocked(globalThis.fetch).mock.calls[1]?.[0]
   expect(dispatched).toBeInstanceOf(Request)
-  expect((dispatched as Request).headers.get(HTTP_HEADERS.authToken)).toBe("new-token")
+  expect((dispatched as Request).headers.get(HTTP_HEADERS.authorization)).toBe("Bearer new-token")
 })
 
 /** 只有已经声明的真实测试登录 route 才注入 adapter，401 导航由实际 Router 执行。 */
