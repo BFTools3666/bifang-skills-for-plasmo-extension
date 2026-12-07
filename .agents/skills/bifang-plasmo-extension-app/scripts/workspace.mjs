@@ -64,9 +64,11 @@ export async function initialize(context) {
     writeFileSync(path.join(member, 'locales', locale, 'messages.json'), bytes);
   }
   const dev = target => 'node scripts/build.mjs dev ' + target;
+  const scriptFor = target => target === 'firefox-mv2' ? 'dev:firefox' : 'dev:chrome';
   const scripts = { ...manifest.scripts, dev: dev(targets[0]) };
-  if (targets.includes('firefox-mv2')) scripts['dev:firefox'] = dev('firefox-mv2');
-  else delete scripts['dev:firefox'];
+  delete scripts['dev:firefox'];
+  delete scripts['dev:chrome'];
+  for (const extra of targets.slice(1)) scripts[scriptFor(extra)] = dev(extra);
   writeJson(member, 'package.json', { ...manifest, scripts, name: id, displayName: brand.name, description: brand.description });
   writeJson(member, 'extension-targets.json', targets);
   return { member: id, targets, serverMode };
@@ -91,8 +93,10 @@ export async function check({ root, skillResource }) {
   manifestVersion(member, true);
   const cwd = path.relative(root, member).split(path.sep).join('/') || '.';
   const targets = available(member);
-  const development = [{ id: targets[0], cwd, command: 'pnpm', args: ['run', 'dev'] }];
-  if (targets.length > 1) development.push({ id: 'firefox-mv2', cwd, command: 'pnpm', args: ['run', 'dev:firefox'] });
+  const scriptFor = target => target === 'firefox-mv2' ? 'dev:firefox' : 'dev:chrome';
+  const development = targets.map((target, index) => ({
+    id: target, cwd, command: 'pnpm', args: ['run', index === 0 ? 'dev' : scriptFor(target)],
+  }));
   const hasScripts = development.every(route => {
     const script = manifest.scripts?.[route.args[1]];
     return typeof script === 'string' && script.trim();
