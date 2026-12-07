@@ -15,7 +15,7 @@ description: 只读审查已初始化 Plasmo Extension 下游中受影响功能�
 
 1. 读取成员的 manifest 配置及受影响的测试。涉及跨域、认证或跨上下文状态时再读成员 `docs/DATA_ACCESS.md`，按实际消费者核对浏览器规则。
 2. 从入口追踪实际消费者，区分 Popup、Options、content script、Chrome service worker 与 Firefox 后台；只针对受影响调用查询 Chrome/Mozilla 官方文档，记录适用版本。
-3. 按消费者分别核对两目标的 API 支持和参数、callback/Promise、异步消息响应、sender/输入校验、权限及拒绝、后台恢复、监听清理、重复注入、CSP/资源和 URL。规则以工程事实源为准，不另建第二份兼容标准。
+3. 按消费者分别核对两目标的 API 支持和参数、callback/Promise、异步消息响应、sender/输入校验、权限及拒绝、后台恢复、监听清理、重复注入、CSP/资源和 URL。涉及后台重启或跨上下文 Port 时读 [后台状态与 Port 验收](references/background-and-ports.md)。
 4. 检查已有测试是否分别表达目标差异、成功及最高风险拒绝/不支持路径。一个 Chrome mock、单目标构建或静态文件不能证明双目标浏览器行为。
 5. 只报告问题、最小修复建议和适用门禁；不修改代码、测试、manifest、权限或依赖，不自行构建、加载浏览器或创建候选。
 6. 调用方负责修复和必要测试。构建入口见 [Plasmo 打包](https://github.com/BFTools3666/bifang-skills-for-plasmo-extension/blob/main/.agents/skills/bifang-package-plasmo-extension/SKILL.md)，从实际产物进入浏览器验收。

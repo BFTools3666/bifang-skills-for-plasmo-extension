@@ -43,7 +43,7 @@
     },
     {
       "id": "plasmo-extension.compatibility",
-      "keywords": ["MV3", "MV2", "扩展兼容性", "Chrome", "Firefox", "权限审查"],
+      "keywords": ["MV3", "MV2", "扩展兼容性", "Chrome", "Firefox", "权限审查", "service worker", "后台恢复", "后台重启", "Port 重连", "双浏览器验收"],
       "title": "Chrome MV3 与 Firefox MV2 兼容性",
       "phase": "verify",
       "skill": ".agents/skills/web-review-extension-compatibility/SKILL.md",
