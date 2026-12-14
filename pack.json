@@ -6,6 +6,7 @@
     "url": "https://github.com/BFTools3666/bifang-skills-for-plasmo-extension",
     "branch": "main"
   },
+  "scanProbes": ["plasmo"],
   "capabilities": [
     {
       "id": "plasmo-extension.adapter",
