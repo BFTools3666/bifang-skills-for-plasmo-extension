@@ -10,7 +10,7 @@
   "capabilities": [
     {
       "id": "plasmo-extension.adapter",
-      "keywords": ["Web Extension", "浏览器扩展", "Chrome MV3", "Firefox MV2", "popup", "options"],
+      "keywords": ["Web Extension", "浏览器扩展", "Chrome MV3", "Firefox MV2", "popup", "options", "扩展弹窗", "弹窗销毁"],
       "title": "Plasmo Extension 项目适配器",
       "phase": "implement",
       "skill": ".agents/skills/bifang-plasmo-extension-app/SKILL.md",

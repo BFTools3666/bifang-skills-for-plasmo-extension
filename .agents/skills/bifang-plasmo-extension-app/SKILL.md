@@ -5,6 +5,8 @@ description: 创建或维护 Plasmo 浏览器扩展时使用。接入 Chrome MV3
 
 # Plasmo Extension 工程接线
 
+弹窗销毁、异步读取或窄屏适配时查[短生命周期界面](references/popup-lifecycle.md)。
+
 - Popup、options 等实际 React 界面遵循 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)。扩展入口、权限与打包由 Plasmo 和目标浏览器约束。
 - 创建选择 `plasmo-extension.adapter`。同时选择 `chrome-mv3` 与 `firefox-mv2` 即启用双目标。下游成员为 `<projectId>_extension`。
 - 使用 Harness `ui.identity` 提供的 `icon.png` 接入成员的 `assets/icon.png`，由 Plasmo 构建处理实际浏览器资源。
