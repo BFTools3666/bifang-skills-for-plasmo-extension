@@ -84,10 +84,13 @@ test('seed uses the shared React version line and toolchain ranges', () => {
   const catalog = read(new URL('../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/references/registry-candidates.json', import.meta.url));
   const seed = read(new URL('../.agents/skills/bifang-plasmo-extension-app/assets/seed/package.json', import.meta.url));
   const declared = { ...seed.dependencies, ...seed.devDependencies };
-  const shared = Object.keys(declared).filter(name => Object.hasOwn(catalog.npm, name));
-  assert.ok(shared.length >= 15);
-  for (const name of shared) assert.equal(declared[name], catalog.npm[name].version, name);
+  const candidates = { ...catalog.npm, ...catalog.templateOverrides };
+  assert.ok(Object.keys(declared).length >= 15);
+  for (const [name, version] of Object.entries(declared)) assert.equal(version, candidates[name]?.version, name);
+  assert.equal(declared.typescript, catalog.templateOverrides.typescript.version);
+  assert.equal(declared['typescript-eslint'], undefined);
   assert.deepEqual(seed.engines, catalog.constraints);
+  assert.equal(seed.packageManager, seed.engines.pnpm.replace(/^>=/u, 'pnpm@'));
 });
 
 test('generated extension uses prebuilt watcher and image binaries in each service mode', async t => {
